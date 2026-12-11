@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <view class="chat-input-container">
     <!-- 输入区域 -->
     <view class="input-area" :style="inputAreaStyle">
@@ -107,18 +107,18 @@
 import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import type { PropType } from 'vue';
 import { MessageType } from '@/types/store/message';
-import { messageManager } from '@/message-manager';
+import { messageManager } from '@/core/message';
 import { usePageChatStore } from '@/pinia/page/pageChat/pageChat';
-import { debounce } from '@/utils/ablilty';
-import Logger from '@/logger/logger';
-import { showToast } from '@/component/toast';
+import { debounce } from '@/utils/function/debounce';
+import Logger from '@/utils/logger/logger';
+import { showToast } from '@/component/ui/toast/index';
 import emojiPopup from './popup/emojiPanel.vue';
 import optionPopup from './popup/morePanel.vue';
-import { getMsgBodyPreview } from '@/utils/messagePreview';
+import { getMsgBodyPreview } from '@/core/business/chat/messagePreview';
 import { uploadFileApi } from '@/api/file';
 
 export default {
-  name: 'InputBar',
+  name: 'inputBar',
   components: {
     emojiPopup,
     optionPopup,

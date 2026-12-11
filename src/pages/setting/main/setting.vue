@@ -35,10 +35,6 @@
             <text class="setting-title">开源致谢</text>
             <image src="@/static/img/setting/arrow-right.svg" class="arrow-icon" mode="aspectFit" />
           </view>
-          <view class="setting-item" @click="handleClickItem(4)">
-            <text class="setting-title">检查更新</text>
-            <image src="@/static/img/setting/arrow-right.svg" class="arrow-icon" mode="aspectFit" />
-          </view>
         </view>
 
         <view class="logout-container">
@@ -76,7 +72,7 @@
 <script lang="ts">
 import { ref } from 'vue';
 import { BeaverLayout, BeaverDialog } from '@/component';
-import { showToast } from '@/component/toast';
+import { showToast } from '@/component/ui/toast/index';
 import { useInitStore } from '@/pinia/init/init';
 
 export default {
@@ -97,7 +93,6 @@ export default {
         1: '/pages/setting/accountSecurity/accountSecurity',
         2: '/pages/setting/privacy/privacy',
         3: '/pages/setting/agreement/agreement',
-        4: '/pages/setting/update/update',
         6: '/pages/setting/openSource/openSource',
       };
       const url = routes[id];

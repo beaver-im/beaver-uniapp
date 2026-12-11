@@ -17,15 +17,14 @@
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
 
-import { userSync } from '@/core/datasync/user/userSync'
+import { userDatasync } from '@/core/datasync/user/user'
 import { chatDatasync } from '@/core/datasync/chat/index'
-import { friendSync } from '@/core/datasync/friend/friendSync'
-import { friendVerifySync } from '@/core/datasync/friend/friendVerifySync'
-import { groupSync } from '@/core/datasync/group/groupSync'
-import { groupMemberSync } from '@/core/datasync/group/groupMemberSync'
-import { groupJoinRequestSync } from '@/core/datasync/group/groupJoinRequestSync'
-import { notificationSync } from '@/core/datasync/notification/notificationSync'
-import { DsStore } from '@/storage/dsStore'
+import { friendDatasync } from '@/core/datasync/friend/friend'
+import { groupDatasync } from '@/core/datasync/group/group'
+import { notificationDatasync } from '@/core/datasync/notification/notification'
+import { circleDatasync } from '@/core/datasync/circle/circle'
+import { emojiSync } from '@/core/datasync/emoji/sync'
+import { datasyncService } from '@/core/database/services/datasync/datasync'
 
 class DataSyncManager {
   private isSyncing = false
@@ -46,15 +45,14 @@ class DataSyncManager {
     }
     this.isSyncing = true
     try {
-      DsStore.runCleanup()
-      await userSync.checkAndSync()
+      datasyncService.runCleanup()
+      await userDatasync.checkAndSync()
       await chatDatasync.checkAndSync()
-      await friendSync.checkAndSync()
-      await friendVerifySync.checkAndSync()
-      await groupSync.checkAndSync()
-      await groupMemberSync.checkAndSync()
-      await groupJoinRequestSync.checkAndSync()
-      await notificationSync.checkAndSync()
+      await friendDatasync.checkAndSync()
+      await groupDatasync.checkAndSync()
+      await notificationDatasync.checkAndSync()
+      await circleDatasync.checkAndSync()
+      await emojiSync.checkAndSync()
       this.lastSyncTime = Date.now()
     } finally {
       this.isSyncing = false

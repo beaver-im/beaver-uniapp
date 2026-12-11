@@ -26,11 +26,11 @@
 
 <script lang="ts">
 import { ref, onMounted } from 'vue'
-import BeaverLayout from '@/component/layout/layout.vue'
+import BeaverLayout from '@/component/ui/layout/layout.vue'
 import { getEmojiPackagesApi, updateFavoriteEmojiPackageApi } from '@/api/emoji'
 import { previewOnlineFileApi } from '@/api/file'
 import type { IEmojiPackageItem } from '@/types/ajax/emoji'
-import { showToast } from '@/component/toast'
+import { showToast } from '@/component/ui/toast/index'
 
 export default {
   name: 'EmojiShopPage',

@@ -99,20 +99,19 @@ import { useConversationStore } from '@/pinia/conversation/conversation';
 import { useFriendStore } from '@/pinia/friend/friend';
 import { formatTime } from '@/utils/time/time';
 import type { IChatInfo } from '@/types/ajax/chat';
-import { getChatType, parseConversation } from '@/utils/conversation';
+import { getChatType, parseConversation } from '@/core/business/chat/conversation';
 import { useUserStore } from '@/pinia/user/user';
 import { useGroupStore } from '@/pinia/group/group';
 import { BeaverAvatar, BeaverHeader } from '@/component';
-import Logger from '@/logger/logger';
-import { showToast } from '@/component/toast';
+import Logger from '@/utils/logger/logger';
+import { showToast } from '@/component/ui/toast/index';
 import { hideChatApi, pinnedChatApi } from '@/api/chat';
-import { refreshTabBarBadges } from '@/utils/tabBarBadge';
-import { syncCustomTabBarSelected } from '@/utils/tabBarRoute';
+import { refreshTabBarBadges } from '@/app/tabBar/tabBarBadge';
+import { syncCustomTabBarSelected } from '@/app/tabBar/tabBarRoute';
 import plusIcon from '@/static/img/home/plus-icon.svg';
 import { homeMenusList } from './list';
-import { handleScanResult } from '@/utils/qrcode/index';
-import { getLocal } from '@/utils/local';
-import { formatChatListDraftPreview, listChatDraftPreviews } from '@/utils/chatDraft';
+import { StorageUtil } from '@/utils/storage/storageUtil';
+import { formatChatListDraftPreview, listChatDraftPreviews } from '@/core/business/chat/chatDraft';
 
 export default {
   components: {
@@ -152,7 +151,7 @@ export default {
 
     const draftMap = computed(() => {
       draftTick.value
-      const userId = getLocal('userId') || userStore.userInfo?.userId || ''
+      const userId = StorageUtil.getString('userId') || userStore.userInfo?.userId || ''
       return listChatDraftPreviews(userId)
     })
 
@@ -203,40 +202,17 @@ export default {
       showDropdown.value = false;
       
       switch (menu.id) {
-        case 1: // 添加好友
-          navigateTo('/pages/contact/search/search');
-          break;
-        case 2: // 创建群聊
+        case 1: // 发起群聊
           navigateTo('/pages/group/create/create');
           break;
-        case 3: // 扫一扫
-          scanCode();
-          break;
-        case 4: // 通话记录
-          navigateTo('/pages/calls/list/list');
+        case 2: // 添加朋友
+          navigateTo('/pages/contact/search/search');
           break;
         default:
           console.log('未知菜单项:', menu);
       }
     };
 
-    // 扫描二维码
-    const scanCode = () => {
-      uni.scanCode({
-        scanType: ['qrCode'], // 只扫描二维码，不扫描条形码
-        success: (res) => {
-          console.error('二维码数据', res)
-          handleScanResult(res.result);
-        },
-        fail: (error) => {
-          logger.error({
-            text: '扫码失败',
-            data: { error }
-          });
-          showToast('扫码失败', 2000, 'none');
-        }
-      });
-    };
 
     // 页面导航
     const navigateTo = (url: string) => {
@@ -345,7 +321,6 @@ export default {
       pinnedChats,
       getSwipeOptions,
       handleMenuClick,
-      scanCode,
       navigateTo,
       handleChatClick,
       handleSwipeAction,

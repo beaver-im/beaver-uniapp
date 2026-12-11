@@ -159,7 +159,7 @@ export const useWsStore = defineStore('useWsStore', {
      * @param {IWsContent} content - 消息内容
      */
     parseCommonChatMessage(content: IWsContent, messageId: string) {
-      import('@/message-manager').then(({ messageManager }) => {
+      import('@/core/message').then(({ messageManager }) => {
         switch (content.data.type) {
           case "private_message_send":
           case "group_message_send":

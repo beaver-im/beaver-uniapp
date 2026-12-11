@@ -1,5 +1,4 @@
 import { defineStore } from 'pinia'
-import { getLocal, removeLocal } from '@/utils/local'
 import WsManager from '@/ws-manager/ws'
 import { useFriendStore } from '../friend/friend'
 import { useConversationStore } from '../conversation/conversation'
@@ -9,13 +8,12 @@ import { useGroupStore } from '../group/group'
 import { useAiStore } from '../ai/ai'
 import { authenticationApi } from '@/api/auth'
 import { syncManager } from '@/core/datasync/manager'
-import { DsStore } from '@/storage/dsStore'
-import { StorageUtil } from '@/shared/utils/storageUtil'
+import { datasyncService } from '@/core/database/services/datasync/datasync'
+import { StorageUtil } from '@/utils/storage/storageUtil'
 import { useNotificationStore } from '@/pinia/notification/notification'
-import { refreshTabBarBadges } from '@/utils/tabBarBadge'
+import { refreshTabBarBadges } from '@/app/tabBar/tabBarBadge'
 import { useMessageMediaStore } from '@/pinia/messageMedia/messageMedia'
 import { useCallStore } from '@/pinia/call/call'
-
 export const useInitStore = defineStore('useInitStore', {
   state: () => ({
     isInitializing: false,
@@ -83,8 +81,8 @@ export const useInitStore = defineStore('useInitStore', {
       this.isInitializing = true
       this.initError = null
       try {
-        const token = getLocal('token')
-        const userId = getLocal('userId')
+        const token = StorageUtil.getString('token')
+        const userId = StorageUtil.getString('userId')
         if (!token || !userId) {
           throw new Error('No token found')
         }
@@ -136,16 +134,15 @@ export const useInitStore = defineStore('useInitStore', {
     async logoutCleanup() {
       this.stopAuthPolling()
       this.resetApp()
-      DsStore.clearUserData()
+      datasyncService.clearUserData()
+      StorageUtil.clearExcept([])
       StorageUtil.remove('token')
       StorageUtil.remove('userId')
-      removeLocal('token')
-      removeLocal('userId')
     },
 
     /** 清理本地缓存并重新拉取（保留登录态，对齐 Flutter clearLocalData） */
     async clearLocalData() {
-      DsStore.clearUserData()
+      datasyncService.clearUserData()
       useUserStore().$reset()
       useFriendStore().$reset()
       useConversationStore().$reset()

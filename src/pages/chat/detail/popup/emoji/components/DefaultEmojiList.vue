@@ -31,7 +31,7 @@ interface Props {
 }
 
 export default {
-  name: 'DefaultEmojiList',
+  name: 'defaultEmojiList',
   props: {
     emojis: {
       type: Array as () => Emoji[],

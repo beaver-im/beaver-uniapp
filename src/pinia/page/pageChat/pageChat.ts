@@ -14,15 +14,15 @@
  */
 
 import { defineStore } from 'pinia';
-import { messageManager } from '@/message-manager';
+import { messageManager } from '@/core/message';
 import { MessageType } from '@/types/store/message';
 import type { IPageChatState } from '@/types/store/page/pageChat';
-import { getLocal } from '@/utils/local';
+import { StorageUtil } from '@/utils/storage/storageUtil';
 import {
   clearChatDraft,
   getChatDraftPayload,
   setChatDraftPayload,
-} from '@/utils/chatDraft';
+} from '@/core/business/chat/chatDraft';
 
 
 export const usePageChatStore = defineStore('usePageChatStore', {
@@ -102,7 +102,7 @@ export const usePageChatStore = defineStore('usePageChatStore', {
   actions: {
     // 设置当前会话ID
     saveDraftToStorage() {
-      const userId = getLocal('userId') || '';
+      const userId = StorageUtil.getString('userId') || '';
       if (!userId || !this.conversationId) return;
       setChatDraftPayload(userId, this.conversationId, {
         text: this.inputText,
@@ -112,7 +112,7 @@ export const usePageChatStore = defineStore('usePageChatStore', {
 
     setConversationId(conversationId: string) {
       this.conversationId = conversationId;
-      const userId = getLocal('userId') || '';
+      const userId = StorageUtil.getString('userId') || '';
       const draft = getChatDraftPayload(userId, conversationId);
       this.inputText = draft.text;
       this.replyTarget = draft.replyTarget || null;
@@ -136,7 +136,7 @@ export const usePageChatStore = defineStore('usePageChatStore', {
         case 'clear':
           this.inputText = '';
           if (!this.replyTarget) {
-            const userId = getLocal('userId') || '';
+            const userId = StorageUtil.getString('userId') || '';
             if (userId && this.conversationId) clearChatDraft(userId, this.conversationId);
           } else {
             this.saveDraftToStorage();
@@ -242,7 +242,7 @@ export const usePageChatStore = defineStore('usePageChatStore', {
         await messageManager.getInstance().sendMessage(this.conversationId, content, type);
         this.userMessageSequence++;
         if (type === MessageType.TEXT || type === MessageType.REPLY) {
-          const userId = getLocal('userId') || '';
+          const userId = StorageUtil.getString('userId') || '';
           clearChatDraft(userId, this.conversationId);
         }
         return true;

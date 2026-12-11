@@ -115,10 +115,10 @@
 import { ref, computed } from 'vue';
 import { onShow } from '@dcloudio/uni-app';
 import { useFriendStore } from '@/pinia/friend/friend';
-import BeaverImage from '@/component/image/image.vue';
-import PageHeader from '@/component/header/header.vue';
-import { refreshTabBarBadges } from '@/utils/tabBarBadge';
-import { syncCustomTabBarSelected } from '@/utils/tabBarRoute';
+import BeaverImage from '@/component/ui/image/image.vue';
+import PageHeader from '@/component/ui/header/header.vue';
+import { refreshTabBarBadges } from '@/app/tabBar/tabBarBadge';
+import { syncCustomTabBarSelected } from '@/app/tabBar/tabBarRoute';
 import { useNotificationStore } from '@/pinia/notification/notification';
 
 export default {

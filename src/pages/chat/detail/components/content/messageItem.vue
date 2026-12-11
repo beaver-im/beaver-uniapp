@@ -42,13 +42,13 @@
 
 <script lang="ts">
 import { ref, computed, toRefs } from 'vue'
-import BeaverImage from '@/component/image/image.vue'
+import BeaverImage from '@/component/ui/image/image.vue'
 import messageBody from './message/messageBody.vue'
 import messageActionMenu from './popup/messageActionMenu.vue'
-import { messageManager } from '@/message-manager'
+import { messageManager } from '@/core/message'
 
 export default {
-  name: 'ChatMessageItem',
+  name: 'messageItem',
   components: { BeaverImage, messageBody, messageActionMenu },
   props: {
     position: { type: String, default: 'left' },

@@ -60,12 +60,15 @@
 <script lang="ts">
 import { ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import BeaverLayout from '@/component/layout/layout.vue'
-import BeaverImage from '@/component/image/image.vue'
-import BeaverDialog from '@/component/dialog/index.vue'
-import { conversationBusiness } from '@/core/business/conversationBusiness'
-import type { IChatSettingView } from '@/core/business/conversationBusiness'
-import { showToast } from '@/component/toast'
+import BeaverLayout from '@/component/ui/layout/layout.vue'
+import BeaverImage from '@/component/ui/image/image.vue'
+import BeaverDialog from '@/component/ui/dialog/index.vue'
+import { conversationBusiness } from '@/core/business/chat/conversation'
+import {
+  userConversationBusiness,
+  type IChatSettingView,
+} from '@/core/business/chat/userConversation'
+import { showToast } from '@/component/ui/toast/index'
 
 export default {
   name: 'PrivateChatSettingPage',
@@ -82,7 +85,7 @@ export default {
     const load = () => {
       loading.value = true
       error.value = ''
-      const v = conversationBusiness.getSettingView(conversationId.value)
+      const v = userConversationBusiness.getSettingView(conversationId.value)
       if (!v) {
         error.value = '会话不存在'
         view.value = null
@@ -104,7 +107,7 @@ export default {
       const next = !view.value.isTop
       saving.value = true
       try {
-        await conversationBusiness.togglePin(conversationId.value, next)
+        await userConversationBusiness.togglePin(conversationId.value, next)
         view.value = { ...view.value, isTop: next }
       } catch (e) {
         showToast(e instanceof Error ? e.message : '操作失败', 2000, 'none')
@@ -118,7 +121,7 @@ export default {
       const next = !view.value.isMuted
       saving.value = true
       try {
-        await conversationBusiness.toggleMute(conversationId.value, next)
+        await userConversationBusiness.toggleMute(conversationId.value, next)
         view.value = { ...view.value, isMuted: next }
       } catch (e) {
         showToast(e instanceof Error ? e.message : '操作失败', 2000, 'none')

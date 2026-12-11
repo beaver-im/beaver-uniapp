@@ -10,7 +10,7 @@
 
 <script lang="ts">
 import { computed } from 'vue'
-import { getMsgBodyPreview } from '@/utils/messagePreview'
+import { getMsgBodyPreview } from '@/core/business/chat/messagePreview'
 import { buildEmojiRichHtml } from './richText'
 
 export default {

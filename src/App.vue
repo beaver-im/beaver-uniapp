@@ -4,14 +4,12 @@
 
 <script lang="ts">
 import { onLaunch, onShow, onHide } from "@dcloudio/uni-app";
-import { getLocal } from './utils/local';
+import { StorageUtil } from '@/utils/storage/storageUtil';
 import WsManager from '@/ws-manager/ws'
 import { useInitStore } from '@/pinia/init/init'
 import { useThemeStore } from '@/pinia/theme/theme'
-import { track } from '@/logger/track'
-import { reportVersionApi } from '@/api/update'
-import Logger from '@/logger/logger'
-import incomingCallBanner from '@/components/incomingCallBanner.vue'
+import Logger from '@/utils/logger/logger'
+import incomingCallBanner from '@/component/call/incomingCallBanner.vue'
 
 export default {
   components: { incomingCallBanner },
@@ -24,31 +22,11 @@ export default {
 			const themeStore = useThemeStore();
 			themeStore.initTheme();
 			
-			// 上报版本信息（仅在启动时调用一次）
-			try {
-				await reportVersionApi();
-				console.log('版本信息上报成功');
-			} catch (error: any) {
-				logger.error({
-					text: '版本信息上报失败',
-					data: {
-						error: error?.message || '未知错误'
-					}
-				});
-				console.error('版本信息上报失败:', error);
-			}
-			
-			// 追踪应用启动
-			track.view('APP_LAUNCH', {
-				timestamp: Date.now(),
-				hasToken: !!getLocal('token')
-			})
-			
 			const initStore = useInitStore();
 			
 			// 无论是否有token，都先测试认证接口是否可用
 			
-			if (!getLocal('token')) {				
+			if (!StorageUtil.getString('token')) {				
 				uni.reLaunch({
 					url: '/pages/auth/login/login'
 				});

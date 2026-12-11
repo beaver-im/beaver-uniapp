@@ -31,19 +31,19 @@ import {
 	onMounted,
 	onBeforeUnmount
 } from 'vue';
-import HeaderComponent from "@/component/header/header.vue";
-import MessageList from './components/MessageList.vue'
-import InputBar from './components/InputBar.vue'
+import HeaderComponent from "@/component/ui/header/header.vue";
+import messageList from './components/content/messageList.vue'
+import inputBar from './components/bottom/inputBar.vue'
 import multiSelectBar from './components/bottom/multiSelectBar.vue'
 import { onLoad } from '@dcloudio/uni-app';
 import { updateReadSeqApi } from '@/api/chat';
-import { DsStore } from '@/storage/dsStore';
-import { refreshTabBarBadges } from '@/utils/tabBarBadge';
+import { chatConversationService } from '@/core/database/services/chat/conversation';
+import { refreshTabBarBadges } from '@/app/tabBar/tabBarBadge';
 import { useMessageStore } from '@/pinia/message/message';
 import { useConversationStore } from '@/pinia/conversation/conversation';
 import type { IChatInfo, IMessage } from '@/types/ajax/chat';
 import { MessageStatus } from '@/types/store/message';
-import { getChatType } from '@/utils/conversation';
+import { getChatType } from '@/core/business/chat/conversation';
 
 import { usePageChatStore } from '@/pinia/page/pageChat/pageChat';
 
@@ -51,8 +51,8 @@ export default {
 	name: 'ChatPage',
 	components: {
 		HeaderComponent,
-		MessageList,
-		InputBar,
+		messageList,
+		inputBar,
 		multiSelectBar
 	},
 	setup() {
@@ -134,7 +134,7 @@ export default {
 
 		onMounted(() => {
 			void chatStore.openConversation(conversationId.value);
-			const conv = DsStore.getConversations().find(
+			const conv = chatConversationService.list().find(
 				c => c.conversationId === conversationId.value,
 			);
 			if (conv && conv.maxSeq > 0) {

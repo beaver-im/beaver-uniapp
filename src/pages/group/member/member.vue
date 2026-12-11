@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <BeaverLayout :title="pageTitle" :show-back="true" :show-background="true" :background-type="'gradient'"
     :background-height="120" :after-height="160" @back="goBack">
     <!-- 搜索框 -->
@@ -88,20 +88,20 @@ import { useUserStore } from '@/pinia/user/user';
 import { useFriendStore } from '@/pinia/friend/friend';
 import { onLoad } from '@dcloudio/uni-app';
 import { addGroupMemberApi, removeGroupMemberApi } from '@/api/group';
-import { resolveGroupId } from '@/utils/groupId';
+import { resolveGroupId } from '@/core/business/group/group';
 import type { IGroupMember } from '@/types/ajax/group';
 import type { IFriendInfo } from '@/types/ajax/friend';
-import BeaverLayout from '@/component/layout/layout.vue';
-import ContactItem from './components/ContactItem.vue';
-import EmptyState from './components/EmptyState.vue';
-import { showToast } from '@/component/toast';
+import BeaverLayout from '@/component/ui/layout/layout.vue';
+import contactItem from './components/contactItem.vue';
+import emptyState from './components/emptyState.vue';
+import { showToast } from '@/component/ui/toast/index';
 
 export default {
   name: 'GroupMember',
   components: {
     BeaverLayout,
-    ContactItem,
-    EmptyState
+    contactItem,
+    emptyState,
   },
   setup() {
     const mode = ref<'add' | 'remove' | 'view'>('view');

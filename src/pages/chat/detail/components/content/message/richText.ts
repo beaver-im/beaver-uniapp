@@ -17,7 +17,7 @@
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
 
-import { emojiMap } from '@/utils/emoji'
+import { emojiMap } from '@/utils/emoji/emoji'
 
 /** 将文本中的 [表情] 转为 rich-text 可用的 HTML（对标 Flutter TextMessage） */
 export function buildEmojiRichHtml(content: string): string {

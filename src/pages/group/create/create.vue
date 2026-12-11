@@ -96,13 +96,13 @@
 
 <script lang="ts">
 import { ref, computed, onMounted } from 'vue';
-import BeaverLayout from '@/component/layout/layout.vue';
+import BeaverLayout from '@/component/ui/layout/layout.vue';
 import { useFriendStore } from '@/pinia/friend/friend';
 import { createGroupApi } from '@/api/group';
 import { useGroupStore } from '@/pinia/group/group';
-import { buildGroupConversationId } from '@/utils/groupId';
-import BeaverImage from '@/component/image/image.vue';
-import Logger from '@/logger/logger';
+import { buildGroupConversationId } from '@/core/business/group/group';
+import BeaverImage from '@/component/ui/image/image.vue';
+import Logger from '@/utils/logger/logger';
 
 interface CreateGroupResponse {
   code: number;

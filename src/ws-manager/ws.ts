@@ -1,7 +1,7 @@
-import { getLocal } from "@/utils/local";
-import { getWsUrl } from '@/common/config/env'
+import { StorageUtil } from '@/utils/storage/storageUtil';
+import { ws } from '@/env.json'
 import type { IWsMessage } from '@/types/ws/command';
-import Logger from '@/logger/logger';
+import Logger from '@/utils/logger/logger';
 
 /**
  * @description: WebSocket配置选项
@@ -111,7 +111,7 @@ class WsManager {
       return;
     }
 
-    const token = getLocal('token');
+    const token = StorageUtil.getString('token');
     if (!token) {
       console.error('未登录，无法连接 WebSocket');
       throw new Error('No token available');
@@ -124,7 +124,7 @@ class WsManager {
     return new Promise((resolve, reject) => {
       try {
         uni.connectSocket({
-          url: `${getWsUrl()}?token=${encodeURIComponent(token)}`,
+          url: `${ws}?token=${encodeURIComponent(token)}`,
           method: 'GET',
           success: () => {
             console.log('WebSocket 连接请求成功');

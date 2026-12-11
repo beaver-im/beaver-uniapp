@@ -19,7 +19,7 @@
 
       <!-- 收藏表情列表 -->
       <view v-else-if="currentView === 'favorite-emojis'" class="favorite-emojis">
-        <EmojiList 
+        <favoriteEmojiList 
           :emojis="favoriteEmojis" 
           @addEmoji="addEmoji"
         />
@@ -54,7 +54,7 @@
 
 <script lang="ts">
 import { ref, reactive, computed, onMounted, inject } from 'vue'
-import { emojiList } from '@/utils/emoji'
+import { emojiList } from '@/utils/emoji/emoji'
 import { usePageChatStore } from '@/pinia/page/pageChat/pageChat'
 import {
   getEmojisListApi,
@@ -65,16 +65,16 @@ import {
 } from '@/api/emoji'
 import { previewOnlineFileApi } from '@/api/file'
 import type { IEmojiItem, IEmojiPackageItem } from '@/types/ajax/emoji'
-import DefaultEmojiList from './components/DefaultEmojiList.vue'
-import EmojiList from './components/EmojiList.vue'
-import PackageEmojiList from './components/PackageEmojiList.vue'
+import defaultEmojiList from './components/defaultEmojiList.vue'
+import favoriteEmojiList from './components/emojiList.vue'
+import packageEmojiList from './components/packageEmojiList.vue'
 
 export default {
-  name: 'EmojiPopup',
+  name: 'emojiPanel',
   components: {
-    DefaultEmojiList,
-    EmojiList,
-    PackageEmojiList
+    defaultEmojiList,
+    favoriteEmojiList,
+    packageEmojiList,
   },
   emits: ['addEmoji', 'openEmojiStore'],
   setup(props, { emit }) {

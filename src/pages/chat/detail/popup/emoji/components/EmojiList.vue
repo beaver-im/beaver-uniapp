@@ -18,7 +18,7 @@ import { usePageChatStore } from '@/pinia/page/pageChat/pageChat'
 import { MessageType } from '@/types/store/message'
 
 export default {
-  name: 'EmojiList',
+  name: 'emojiList',
   props: {
     emojis: {
       type: Array,

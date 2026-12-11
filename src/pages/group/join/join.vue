@@ -20,8 +20,8 @@
 <script lang="ts">
 import { ref } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
-import BeaverLayout from '@/component/layout/layout.vue';
-import BeaverImage from '@/component/image/image.vue';
+import BeaverLayout from '@/component/ui/layout/layout.vue';
+import BeaverImage from '@/component/ui/image/image.vue';
 import { getGroupInfoApi, joinGroupApi, resolveGroupInviteApi } from '@/api/group';
 import { useGroupStore } from '@/pinia/group/group';
 import { useInitStore } from '@/pinia/init/init';
@@ -29,8 +29,8 @@ import {
   buildGroupConversationId,
   normalizeGroupId,
   resolveConversationId,
-} from '@/utils/groupId';
-import { showToast } from '@/component/toast';
+} from '@/core/business/group/group';
+import { showToast } from '@/component/ui/toast/index';
 
 export default {
   name: 'JoinGroup',

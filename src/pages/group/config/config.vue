@@ -131,17 +131,17 @@ import { ref, computed } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
 import { useGroupStore } from '@/pinia/group/group';
 import { useUserStore } from '@/pinia/user/user';
-import { openAlbum, CompressMode } from '@/utils/upload/upload';
+import { openAlbum, CompressMode } from '@/common/upload/upload';
 import type { IGroupInfo, IGroupMember } from '@/types/ajax/group';
 import { updateGroupInfoApi, quitGroupApi } from '@/api/group';
-import { resolveGroupId } from '@/utils/groupId';
-import { DsStore } from '@/storage/dsStore';
+import { resolveGroupId } from '@/core/business/group/group';
+import { userService } from '@/core/database/services/user/user';
 import type { IGroupJoinRequestSyncItem } from '@/types/api/group';
-import BeaverLayout from '@/component/layout/layout.vue';
-import BeaverImage from '@/component/image/image.vue';
-import BeaverDialog from '@/component/dialog/index.vue';
-import { showToast } from '@/component/toast';
-import Logger from '@/logger/logger';
+import BeaverLayout from '@/component/ui/layout/layout.vue';
+import BeaverImage from '@/component/ui/image/image.vue';
+import BeaverDialog from '@/component/ui/dialog/index.vue';
+import { showToast } from '@/component/ui/toast/index';
+import Logger from '@/utils/logger/logger';
 
 export default {
   name: 'GroupSetting',
@@ -175,7 +175,7 @@ export default {
     const apiGroupId = () => resolveGroupId(groupId.value);
 
     const joinRequestLabel = (req: IGroupJoinRequestSyncItem) => {
-      const user = DsStore.getUser(req.applicantUserId);
+      const user = userService.get(req.applicantUserId);
       return user?.nickName || req.applicantUserId;
     };
 

@@ -80,9 +80,9 @@ import { useConversationStore } from '@/pinia/conversation/conversation';
 import { pinnedChatApi } from '@/api/chat';
 import { deleteFriendApi } from '@/api/friend';
 import { useInitStore } from '@/pinia/init/init';
-import BeaverLayout from '@/component/layout/layout.vue';
-import BeaverImage from '@/component/image/image.vue';
-import Logger from '@/logger/logger';
+import BeaverLayout from '@/component/ui/layout/layout.vue';
+import BeaverImage from '@/component/ui/image/image.vue';
+import Logger from '@/utils/logger/logger';
 
 export default {
   components: {

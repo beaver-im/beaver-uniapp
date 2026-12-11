@@ -1,15 +1,17 @@
 import { defineStore } from 'pinia';
 import { getGroupInfoApi, handleGroupJoinRequestApi } from '@/api/group';
-import { DsStore } from '@/storage/dsStore';
+import { groupService } from '@/core/database/services/group/group';
+import { groupJoinRequestService } from '@/core/database/services/group/groupJoinRequest';
+import { chatSyncStatusService } from '@/core/database/services/chat/syncStatus';
 import { syncManager } from '@/core/datasync/manager';
-import { groupMemberBusiness } from '@/core/business/groupMemberBusiness';
-import { resolveConversationId, resolveGroupId } from '@/utils/groupId';
+import { groupMemberBusiness } from '@/core/business/group/groupMember';
+import { resolveConversationId, resolveGroupId } from '@/core/business/group/group';
 import type { IGroupJoinRequestSyncItem } from '@/types/api/group';
 import type {
   IGroupInfo,
   IGroupMember,
 } from '@/types/ajax/group';
-import { preloadFiles } from '@/utils/mediaCache/file';
+import { preloadFiles } from '@/utils/file/cache';
 
 interface IMemberCache {
   memberList: IGroupMember[];
@@ -66,7 +68,7 @@ export const useGroupStore = defineStore('useGroupStore', {
 
     getPendingJoinRequests: () => (idOrConversationId: string): IGroupJoinRequestSyncItem[] => {
       const gid = resolveGroupId(idOrConversationId);
-      return DsStore.getPendingJoinRequestsByGroupId(gid);
+      return groupJoinRequestService.listPendingByGroupId(gid);
     },
   },
   
@@ -99,7 +101,7 @@ export const useGroupStore = defineStore('useGroupStore', {
      * @description: 获取群组列表
      */
     loadFromLocal() {
-      const raw = DsStore.getGroups()
+      const raw = groupService.list()
       this.groupList = raw.map((g) => ({
         title: String(g.title || ''),
         fileName: String(g.fileName || ''),
@@ -127,7 +129,7 @@ export const useGroupStore = defineStore('useGroupStore', {
             memberCount: res.result.memberCount,
             conversationId,
           };
-          DsStore.saveGroups([{
+          groupService.save([{
             groupId: apiGroupId,
             conversationId,
             title: updatedGroup.title,
@@ -162,7 +164,7 @@ export const useGroupStore = defineStore('useGroupStore', {
         await this.refreshFromServer();
         const gid = resolveGroupId(idOrConversationId);
         if (res.result?.version) {
-          DsStore.upsertSyncStatus('requests', gid, { version: res.result.version });
+          chatSyncStatusService.upsert('requests', gid, { version: res.result.version });
         }
       }
       return res;
@@ -188,7 +190,7 @@ export const useGroupStore = defineStore('useGroupStore', {
      */
     async fetchGroupMembers(idOrConversationId: string) {
       const groupId = resolveGroupId(idOrConversationId)
-      const local = DsStore.getSyncStatus('members', groupId)
+      const local = chatSyncStatusService.get('members', groupId)
       const localVersion = local?.version ?? 0
       await groupMemberBusiness.syncGroupMembersByVersion(groupId, localVersion)
       const memberList = groupMemberBusiness.getMembersForUi(groupId)
@@ -245,7 +247,7 @@ export const useGroupStore = defineStore('useGroupStore', {
       this.groupMap.delete(conversationId);
       this._memberMap.delete(conversationId);
       this._memberMap.delete(apiGroupId);
-      DsStore.removeGroupById(apiGroupId);
+      groupService.removeById(apiGroupId);
     },
   },
 });
