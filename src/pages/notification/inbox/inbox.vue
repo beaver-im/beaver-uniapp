@@ -59,8 +59,8 @@ import BeaverLayout from '@/component/ui/layout/layout.vue'
 import BeaverImage from '@/component/ui/image/image.vue'
 import { getInboxListApi, markReadByEventApi } from '@/api/notification'
 import { valiFriendApi } from '@/api/friend'
-import { useGroupStore } from '@/pinia/group/group'
-import { useInitStore } from '@/pinia/init/init'
+import { useGroupJoinRequestStore } from '@/pinia/group/groupJoinRequest'
+import { useAppStore } from '@/pinia/app/app'
 import { useNotificationStore } from '@/pinia/notification/notification'
 import { userSyncApi } from '@/api/user'
 import { userService } from '@/core/database/services/user/user'
@@ -86,8 +86,8 @@ export default {
     const offset = ref(0)
     const error = ref('')
     const processingId = ref('')
-    const groupStore = useGroupStore()
-    const initStore = useInitStore()
+    const groupJoinRequestStore = useGroupJoinRequestStore()
+    const appStore = useAppStore()
     const notificationStore = useNotificationStore()
 
     const ensureUsers = async (fromUserIds: string[]) => {
@@ -161,7 +161,7 @@ export default {
           if (!Number.isFinite(requestId)) {
             showToast('申请已失效', 2000, 'none')
           } else {
-            const res = await groupStore.handleJoinRequest('', requestId, status as 1 | 2)
+            const res = await groupJoinRequestStore.handleJoinRequest('', requestId, status as 1 | 2)
             ok = res.code === 0
           }
         }
@@ -178,7 +178,7 @@ export default {
               }
               : item,
           )
-          await initStore.refreshData()
+          await appStore.refreshData()
         }
       } finally {
         processingId.value = ''

@@ -23,15 +23,7 @@ import { StorageUtil } from '@/utils/storage/storageUtil'
 import { useNotificationStore } from '@/pinia/notification/notification'
 import { useTabBarStore } from '@/pinia/tabBar/tabBar'
 
-const setBadge = (index: number, count: number) => {
-  if (count <= 0) {
-    uni.removeTabBarBadge({ index })
-    return
-  }
-  const text = count > 99 ? '99+' : String(count)
-  uni.setTabBarBadge({ index, text })
-}
-
+/** 自定义 TabBar（pages.json custom:true）角标只走 Pinia，勿调 uni.set/removeTabBarBadge（非 Tab 页会报 fail） */
 export const refreshTabBarBadges = () => {
   try {
     const chats = chatConversationService.buildListForUi()
@@ -48,11 +40,7 @@ export const refreshTabBarBadges = () => {
 
     const badges = [chatUnread, verifyUnread, 0, workbenchUnread, 0]
     useTabBarStore().setBadges(badges)
-
-    setBadge(0, chatUnread)
-    setBadge(1, verifyUnread)
-    setBadge(3, workbenchUnread)
   } catch {
-    // ignore when tabBar not ready
+    // ignore when store/db not ready
   }
 }

@@ -19,51 +19,62 @@
 
 import { v4 as uuidv4 } from 'uuid'
 import { StorageUtil } from '@/utils/storage/storageUtil'
-const APP_SOURCE = 'beaver-uniapp'
+import { getDeviceProfile, initDeviceProfile } from '@/utils/device/deviceProfile'
 
-export const getPlatform = (): string => {
+/** 本仓库仅发行 H5 / 小程序：本地区分容器（文件预加载等），不是北向公参 */
+export const getPlatform = (): 'h5' | 'mp' => {
   // #ifdef H5
   return 'h5'
   // #endif
-  // #ifdef MP-WEIXIN
-  return 'mp-weixin'
+  // #ifdef MP
+  return 'mp'
   // #endif
-  // #ifdef APP-PLUS
-  return 'app-plus'
-  // #endif
-  return 'unknown'
+  return 'h5'
 }
 
-export const appVersion = (): string => {
-  try {
-    // #ifdef APP-PLUS
-    if (typeof plus !== 'undefined' && plus.runtime?.version) {
-      return plus.runtime.version
-    }
-    // #endif
-  } catch {
-    // ignore
-  }
-  return '1.0.0'
+/** 北向 deviceMode：H5 → web，小程序 → miniapp */
+export const getClientMode = (): 'web' | 'miniapp' => {
+  // #ifdef H5
+  return 'web'
+  // #endif
+  // #ifdef MP
+  return 'miniapp'
+  // #endif
+  return 'web'
 }
 
+export const appVersion = (): string => '1.0.0'
+
+/** 北向公参：device-id + deviceMode + deviceOs */
 export const getCommonHeader = async (): Promise<Record<string, string>> => {
   const token = StorageUtil.getString('token')
   const deviceId = await StorageUtil.getDeviceId()
   const timestamp = formatTimestamp(new Date())
+  initDeviceProfile()
+  const profile = getDeviceProfile()
   const headers: Record<string, string> = {
-    source: APP_SOURCE,
+    'device-id': deviceId,
+    deviceMode: getClientMode(),
+    deviceOs: profile.deviceOs,
     version: appVersion(),
     timestamp,
     env: 'prod',
-    deviceId,
-    platform: getPlatform(),
     uuid: uuidv4(),
   }
   if (token) {
     headers.token = token
   }
   return headers
+}
+
+/** WebSocket query：H5 常无法带自定义头，deviceId 放 query */
+export const buildWsConnectQuery = async (token: string, userId: string): Promise<string> => {
+  const deviceId = await StorageUtil.getDeviceId()
+  return [
+    `token=${encodeURIComponent(token)}`,
+    `userId=${encodeURIComponent(userId)}`,
+    `deviceId=${encodeURIComponent(deviceId)}`,
+  ].join('&')
 }
 
 function formatTimestamp(date: Date): string {

@@ -27,7 +27,10 @@
       <view v-else class="header-placeholder"></view>
       
       <!-- 中间区域 -->
-      <view v-if="title" class="header-center">
+      <view v-if="$slots.center" class="header-center header-center-slot">
+        <slot name="center"></slot>
+      </view>
+      <view v-else-if="title" class="header-center">
         <text class="header-title">{{ title }}</text>
       </view>
       
@@ -199,6 +202,15 @@ export default {
 /* 中间区域 */
 .header-center {
   flex: 1;
+  min-width: 0;
+}
+
+.header-center-slot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
 }
 
 /* 标题 */

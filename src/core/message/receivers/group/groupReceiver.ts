@@ -20,14 +20,19 @@
 import type { IWsMessage } from '@/types/ws/command'
 import { WsType } from '@/types/ws/command'
 import { useGroupStore } from '@/pinia/group/group'
+import { useGroupMemberStore } from '@/pinia/group/groupMember'
 import { useUserStore } from '@/pinia/user/user'
 import { useConversationStore } from '@/pinia/conversation/conversation'
-import { useInitStore } from '@/pinia/init/init'
+import { refreshTabBarBadges } from '@/app/tabBar/tabBarBadge'
 import { resolveConversationId, resolveGroupId } from '@/core/business/group/group'
 
 export class GroupReceiver {
   private get groupStore() {
     return useGroupStore()
+  }
+
+  private get groupMemberStore() {
+    return useGroupMemberStore()
   }
 
   private get userStore() {
@@ -43,7 +48,7 @@ export class GroupReceiver {
           const body = data.body || {}
           const id = body.conversationId || body.groupId
           if (id) {
-            void this.groupStore.updateGroupInfo(String(id))
+            void this.groupStore.updateGroupsByIds([String(id)])
           }
         })
         break
@@ -51,7 +56,7 @@ export class GroupReceiver {
         void this.afterGroupChange(() => {
           const gid = data.body?.groupId
           if (gid) {
-            void this.groupStore.updateGroupInfo(String(gid))
+            void this.groupStore.updateGroupsByIds([String(gid)])
           }
         })
         break
@@ -64,10 +69,9 @@ export class GroupReceiver {
   }
 
   private async afterGroupChange(task: () => void | Promise<void>) {
-    const initStore = useInitStore()
-    await initStore.refreshData()
     await task()
     useConversationStore().loadFromLocal()
+    refreshTabBarBadges()
   }
 
   private async handleGroupMemberUpdate(memberData: Record<string, unknown>) {
@@ -88,23 +92,27 @@ export class GroupReceiver {
     }
 
     if (memberId && memberId === this.userStore.userInfo.userId) {
+      this.groupMemberStore.clearGroupMembers(conversationId)
       this.groupStore.removeGroup(conversationId)
-      await useInitStore().refreshData()
+      useConversationStore().loadFromLocal()
+      refreshTabBarBadges()
       return
     }
 
-    await this.groupStore.fetchGroupMembers(conversationId)
+    await this.groupMemberStore.fetchGroupMembers(conversationId)
 
     if (type === 'joined' && operator !== this.userStore.userInfo.userId) {
-      void this.groupStore.updateGroupInfo(apiGroupId)
+      void this.groupStore.updateGroupsByIds([apiGroupId])
     }
 
-    await useInitStore().refreshData()
+    useConversationStore().loadFromLocal()
+    refreshTabBarBadges()
   }
 
   private async handleNewMemberJoined(apiGroupId: string, conversationId: string) {
-    await this.groupStore.updateGroupInfo(apiGroupId)
-    await this.groupStore.fetchGroupMembers(conversationId)
-    await useInitStore().refreshData()
+    await this.groupStore.updateGroupsByIds([apiGroupId])
+    await this.groupMemberStore.fetchGroupMembers(conversationId)
+    useConversationStore().loadFromLocal()
+    refreshTabBarBadges()
   }
 }

@@ -34,24 +34,26 @@ function draftKey(userId: string, conversationId: string) {
   return `chat_draft_${userId}_${conversationId}`
 }
 
+function normalizeDraftText(value: unknown): string {
+  if (typeof value === 'string') return value
+  return ''
+}
+
 function readRaw(userId: string, conversationId: string): IChatDraftPayload {
   if (!userId || !conversationId) {
     return { text: '', replyTarget: null }
   }
-  const raw = StorageUtil.getString(draftKey(userId, conversationId))
-  if (!raw) return { text: '', replyTarget: null }
-  if (raw.startsWith('{')) {
-    try {
-      const parsed = JSON.parse(raw) as IChatDraftPayload
-      return {
-        text: parsed.text || '',
-        replyTarget: parsed.replyTarget || null,
-      }
-    } catch {
-      return { text: raw, replyTarget: null }
-    }
+  const key = draftKey(userId, conversationId)
+
+  // writePayload 使用 setJson 存对象，必须用 getJson 读（getString 会变成 "[object Object]"）
+  const stored = StorageUtil.getJson<IChatDraftPayload>(key)
+  if (!stored) {
+    return { text: '', replyTarget: null }
   }
-  return { text: raw, replyTarget: null }
+  return {
+    text: normalizeDraftText(stored.text),
+    replyTarget: stored.replyTarget || null,
+  }
 }
 
 function writePayload(userId: string, conversationId: string, payload: IChatDraftPayload) {

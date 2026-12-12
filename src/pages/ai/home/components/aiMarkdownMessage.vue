@@ -7,7 +7,7 @@
 
 <script lang="ts">
 import { computed } from 'vue'
-import { buildMarkdownRichHtml } from '@/pages/chat/detail/components/content/message/richText'
+import { renderMarkdownHtml } from '@/pages/chat/detail/components/content/message/richText'
 
 export default {
   name: 'AiMarkdownMessage',
@@ -23,7 +23,7 @@ export default {
       const t = props.text.trim()
       if (!t && props.streaming) return ''
       if (!t) return ''
-      return buildMarkdownRichHtml(t + (props.streaming ? '▍' : ''))
+      return renderMarkdownHtml(t + (props.streaming ? '▍' : ''), false)
     })
     return { nodes, placeholder }
   },

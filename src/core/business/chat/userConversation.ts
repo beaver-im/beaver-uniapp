@@ -17,13 +17,19 @@
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
 
-import { muteChatApi, pinnedChatApi } from '@/api/chat'
+import { muteChatApi, pinnedChatApi, updateReadSeqApi } from '@/api/chat'
+import { parsePrivatePeerId } from '@/core/business/chat/conversation'
 import { chatConversationService } from '@/core/database/services/chat/conversation'
 import { chatUserConversationService } from '@/core/database/services/chat/userConversation'
+import { friendService } from '@/core/database/services/friend/friend'
+import { userService } from '@/core/database/services/user/user'
 import { useConversationStore } from '@/pinia/conversation/conversation'
+import { refreshTabBarBadges } from '@/app/tabBar/tabBarBadge'
+import { StorageUtil } from '@/utils/storage/storageUtil'
 
 export interface IChatSettingView {
   conversationId: string
+  peerUserId: string
   nickname: string
   avatarFileName: string
   isTop: boolean
@@ -35,10 +41,33 @@ function buildSettingView(conversationId: string): IChatSettingView | null {
   if (!conv) return null
   const uc = chatUserConversationService.list().find(u => u.conversationId === conversationId)
   const ui = chatConversationService.buildListForUi().find(c => c.conversationId === conversationId)
+
+  const selfId = StorageUtil.getString('userId') || ''
+  const peerUserId = parsePrivatePeerId(conversationId, selfId) || ''
+  let nickname = ui?.nickname || conv.title || ''
+  let avatarFileName = ui?.fileName || conv.avatar || ''
+
+  if (conv.conversationType === 1 && peerUserId) {
+    const friend =
+      friendService.listUi().find(f => f.userId === peerUserId)
+      || friendService.listUi().find(f => f.conversationId === conversationId)
+    if (friend) {
+      nickname = friend.notice || friend.nickname || nickname
+      avatarFileName = friend.fileName || avatarFileName
+    } else {
+      const peer = userService.list().find(u => u.userId === peerUserId)
+      if (peer) {
+        nickname = peer.nickName || nickname
+        avatarFileName = peer.avatar || avatarFileName
+      }
+    }
+  }
+
   return {
     conversationId,
-    nickname: ui?.nickname || conv.title || '',
-    avatarFileName: ui?.fileName || conv.avatar || '',
+    peerUserId,
+    nickname,
+    avatarFileName,
     isTop: !!uc?.isPinned,
     isMuted: !!uc?.isMuted,
   }
@@ -70,5 +99,27 @@ export const userConversationBusiness = {
     const conversationStore = useConversationStore()
     conversationStore.loadFromLocal()
     void conversationStore.refreshFromServer()
+  },
+
+  /** 对标 Flutter `UserConversationBusiness.markAsRead`：本地游标 + 按需 HTTP 同步 */
+  async markAsRead(conversationId: string) {
+    const conv = chatConversationService.list().find(c => c.conversationId === conversationId)
+    if (!conv) return
+    const maxSeq = conv.maxSeq || 0
+    if (maxSeq <= 0) return
+
+    const uc = chatUserConversationService.list().find(u => u.conversationId === conversationId)
+    if (uc && uc.userReadSeq >= maxSeq) return
+
+    chatUserConversationService.patch(conversationId, { userReadSeq: maxSeq })
+    const conversationStore = useConversationStore()
+    conversationStore.loadFromLocal()
+    refreshTabBarBadges()
+
+    try {
+      await updateReadSeqApi({ conversationId, readSeq: maxSeq })
+    } catch {
+      // 离线时仅本地已读，下次有网再进会话或收到新消息时会再推进游标
+    }
   },
 }

@@ -33,7 +33,7 @@ export const usePageChatStore = defineStore('usePageChatStore', {
     showEmoji: false,
     showMore: false,
     keyboardHeight: 0,
-    emojiHeight: 466,
+    emojiHeight: 560,
     morePanelHeight: 214,
     inputBarHeight: 96,
     userMessageSequence: 0,
@@ -124,13 +124,15 @@ export const usePageChatStore = defineStore('usePageChatStore', {
 
     // 管理输入文本（设置、添加、清空）
     manageInputText(action: 'set' | 'add' | 'clear', text?: string) {
+      const next =
+        typeof text === 'string' ? text : text == null ? '' : String(text)
       switch (action) {
         case 'set':
-          this.inputText = text || '';
+          this.inputText = next;
           this.saveDraftToStorage();
           break;
         case 'add':
-          this.inputText += text || '';
+          this.inputText += next;
           this.saveDraftToStorage();
           break;
         case 'clear':
@@ -244,6 +246,9 @@ export const usePageChatStore = defineStore('usePageChatStore', {
         if (type === MessageType.TEXT || type === MessageType.REPLY) {
           const userId = StorageUtil.getString('userId') || '';
           clearChatDraft(userId, this.conversationId);
+        }
+        if (type === MessageType.EMOJI) {
+          this.closeAllPanels();
         }
         return true;
       } catch (error) {

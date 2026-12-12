@@ -17,9 +17,11 @@
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
 
+import { getGroupInfoApi } from '@/api/group'
 import { groupService } from '@/core/database/services/group/group'
+import type { IGroupInfo } from '@/types/ajax/group'
 
-/** 群 ID / 会话 ID 解析（Flutter `GroupBusiness` 的子集，同步逻辑在 pinia/datasync） */
+/** 群 ID / 会话 ID 解析 + 群资料读写（对标 Flutter GroupBusiness 子集） */
 
 export const normalizeGroupId = (id: string): string => {
   const trimmed = id.trim()
@@ -67,4 +69,58 @@ export const resolveConversationId = (idOrConversationId: string): string => {
     return idOrConversationId
   }
   return buildGroupConversationId(groupId)
+}
+
+const mapRowToGroupInfo = (g: Record<string, unknown>): IGroupInfo => ({
+  title: String(g.title || ''),
+  fileName: String(g.fileName || ''),
+  conversationId: String(g.conversationId || buildGroupConversationId(String(g.groupId || ''))),
+  memberCount: Number(g.memberCount || 0),
+})
+
+export const groupBusiness = {
+  getGroupListForUi(): IGroupInfo[] {
+    return groupService.list().map(mapRowToGroupInfo)
+  },
+
+  async fetchGroupsByIds(ids: string[]): Promise<IGroupInfo[]> {
+    const unique = [...new Set(ids.map(id => resolveGroupId(id)).filter(Boolean))]
+    const results: IGroupInfo[] = []
+    for (const apiGroupId of unique) {
+      const info = await this.fetchGroupById(apiGroupId)
+      if (info) {
+        results.push(info)
+      }
+    }
+    return results
+  },
+
+  async fetchGroupById(idOrConversationId: string): Promise<IGroupInfo | null> {
+    const apiGroupId = resolveGroupId(idOrConversationId)
+    const res = await getGroupInfoApi({ groupId: apiGroupId })
+    if (res.code !== 0 || !res.result) {
+      return null
+    }
+    const conversationId =
+      res.result.conversationId || resolveConversationId(apiGroupId)
+    const info: IGroupInfo = {
+      title: res.result.title,
+      fileName: res.result.fileName,
+      memberCount: res.result.memberCount,
+      conversationId,
+    }
+    groupService.save([{
+      groupId: apiGroupId,
+      conversationId,
+      title: info.title,
+      fileName: info.fileName,
+      memberCount: info.memberCount,
+    }])
+    return info
+  },
+
+  removeLocal(idOrConversationId: string): void {
+    const apiGroupId = resolveGroupId(idOrConversationId)
+    groupService.removeById(apiGroupId)
+  },
 }

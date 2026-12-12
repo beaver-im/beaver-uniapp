@@ -99,7 +99,7 @@ import {
   type IChatSettingView,
 } from '@/core/business/chat/userConversation'
 import { showToast } from '@/component/ui/toast/index'
-import { useGroupStore } from '@/pinia/group/group'
+import { useGroupMemberStore } from '@/pinia/group/groupMember'
 import { useUserStore } from '@/pinia/user/user'
 import {
   addGroupMemberApi,
@@ -117,7 +117,7 @@ export default {
   name: 'GroupChatSettingPage',
   components: { BeaverLayout, BeaverImage, BeaverDialog },
   setup() {
-    const groupStore = useGroupStore()
+    const groupMemberStore = useGroupMemberStore()
     const userStore = useUserStore()
     const conversationId = ref('')
     const loading = ref(true)
@@ -155,8 +155,8 @@ export default {
         return
       }
       view.value = v
-      await groupStore.fetchGroupMembers(conversationId.value)
-      members.value = groupStore.getMembersByGroupId(conversationId.value)
+      await groupMemberStore.fetchGroupMembers(conversationId.value)
+      members.value = groupMemberStore.getMembersByGroupId(conversationId.value)
       loading.value = false
     }
 
@@ -168,8 +168,8 @@ export default {
     const goBack = () => uni.navigateBack()
 
     const refreshMembers = async () => {
-      await groupStore.fetchGroupMembers(conversationId.value)
-      members.value = groupStore.getMembersByGroupId(conversationId.value)
+      await groupMemberStore.fetchGroupMembers(conversationId.value)
+      members.value = groupMemberStore.getMembersByGroupId(conversationId.value)
     }
 
     const onTogglePin = async () => {

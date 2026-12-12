@@ -57,7 +57,7 @@ import { getCircleDetailApi, joinCircleApi, resolveCircleInviteApi } from '@/api
 import { getGroupInfoApi, joinGroupApi, resolveGroupInviteApi } from '@/api/group'
 import { useFriendStore } from '@/pinia/friend/friend'
 import { useGroupStore } from '@/pinia/group/group'
-import { useInitStore } from '@/pinia/init/init'
+import { useAppStore } from '@/pinia/app/app'
 import { userService } from '@/core/database/services/user/user'
 import { buildGroupConversationId, normalizeGroupId } from '@/core/business/group/group'
 import { showToast } from '@/component/ui/toast/index'
@@ -92,7 +92,7 @@ export default {
   setup(props, { emit }) {
     const friendStore = useFriendStore()
     const groupStore = useGroupStore()
-    const initStore = useInitStore()
+    const appStore = useAppStore()
 
     const loading = ref(false)
     const joining = ref(false)
@@ -140,7 +140,7 @@ export default {
         desc.value = data.notice || `${data.memberCount} 位成员`
         const conv = buildGroupConversationId(data.groupId)
         alreadyJoined.value =
-          !!data.alreadyJoined || !!groupStore.getGroupById(conv)?.groupId
+          !!data.alreadyJoined || !!groupStore.getGroupById(conv)
         return
       }
       if (cardType.value === 3) {
@@ -314,7 +314,7 @@ export default {
           }
           showToast('已加入群聊', 1500, 'none')
           await groupStore.loadFromLocal()
-          await initStore.refreshData()
+          await appStore.refreshData()
           const joined = res.result?.groupId || groupId.value
           close()
           uni.navigateTo({

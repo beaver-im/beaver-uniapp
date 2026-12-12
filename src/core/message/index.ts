@@ -1,3 +1,22 @@
+/**
+ * Copyright (c) 2024-2026 Beaver IM Team
+ * SPDX-License-Identifier: MIT
+ * Project: beaver-uniapp
+ * https://github.com/beaver-im/beaver-uniapp
+ *
+ * 中文：
+ * 本文件为海狸 IM（Beaver IM）开源项目源代码。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 禁止删除、篡改或替换本文件头部版权与许可声明。
+ * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
+ *
+ * English:
+ * This file is part of the Beaver IM open-source project.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Do not remove, alter, or replace this copyright and license header.
+ * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
+ */
+
 import { MessageType } from '@/types/store/message';
 import type { IMessage } from '@/types/ajax/chat';
 import type { IWsMessage } from '@/types/ws/command';
@@ -10,10 +29,12 @@ import { GroupReceiver } from './receivers/group/groupReceiver';
 import { UserReceiver } from './receivers/user/userReceiver';
 import { SystemNotificationReceiver } from './receivers/notification/systemNotificationReceiver';
 import { CallReceiver } from './receivers/call/callReceiver';
-import { MessageMediaWsReceiver } from './receivers/chat/messageMediaReceiver';
+import { syncManager } from '@/core/datasync/manager';
+import { useAppStore } from '@/pinia/app/app';
+import { wsStatus } from '@/core/ws/wsStatus';
 
 /**
- * @description: 消息管理器 - 负责消息的发送、接收和状态管理
+ * 消息管理器 - 对标 Flutter MessageManager（同步优先、按序派发；不加载 Pinia）
  */
 class MessageManager {
   private chatSender = new ChatSender();
@@ -23,55 +44,96 @@ class MessageManager {
   private userReceiver = new UserReceiver();
   private systemNotificationReceiver = new SystemNotificationReceiver();
   private callReceiver = new CallReceiver();
-  private messageMediaWsReceiver = new MessageMediaWsReceiver();
-  
-  private pendingMessages = new Map<string, IMessage>(); // 待确认的消息
+  private pendingMessages = new Map<string, IMessage>();
+  private wsMessageQueue: IWsMessage[] = [];
+  private isDataSyncing = false;
+  private isQueueDraining = false;
 
-  // 回调函数
   public onMessageSent: ((messageId: string, message: IMessage) => void) | null = null;
   public onMessageReceived: ((message: IMessage) => void) | null = null;
 
   constructor() {
-    // 设置 WebSocket 事件回调
     wsManager.setEventCallbacks({
+      onConnecting: () => this.onWsConnecting(),
       onMessage: this.handleWsMessage.bind(this),
-      onConnect: this.onWsConnect.bind(this),
+      onConnect: () => {
+        void this.onWsConnect();
+      },
       onDisconnect: this.onWsDisconnect.bind(this),
-      onError: this.onWsError.bind(this)
+      onError: this.onWsError.bind(this),
     });
   }
 
-  /**
-   * @description: WebSocket 连接成功回调
-   */
-  private onWsConnect() {
-    console.log('WebSocket 连接成功，消息管理器已准备就绪');
+  async onWsConnect() {
+    wsStatus.setSyncing();
+    this.isDataSyncing = true;
+    try {
+      const isBackground = useAppStore().isInitComplete;
+      await syncManager.autoSync({ isBackground });
+    } catch (e) {
+      console.error('WS 建连后数据同步失败:', e);
+    } finally {
+      this.isDataSyncing = false;
+      wsStatus.setConnected();
+      this.startDrainQueue();
+    }
   }
 
-  /**
-   * @description: WebSocket 断开连接回调
-   */
-  private onWsDisconnect() {
-    console.log('WebSocket 断开连接');
+  onWsConnecting() {
+    wsStatus.setConnecting();
   }
 
-  /**
-   * @description: WebSocket 错误回调
-   */
-  private onWsError(error: any) {
+  onWsDisconnect() {
+    wsStatus.setDisconnected();
+  }
+
+  onWsError(error: unknown) {
     console.error('WebSocket 错误:', error);
+    wsStatus.setDisconnected();
   }
 
-  /**
-   * @description: 处理 WebSocket 消息
-   * @param {IWsMessage} wsMessage - WebSocket 消息
-   */
   private handleWsMessage(wsMessage: IWsMessage) {
-    console.log('消息管理器收到 WebSocket 消息:', wsMessage);
+    this.wsMessageQueue.push(wsMessage);
+    if (this.isDataSyncing) {
+      return;
+    }
+    this.startDrainQueue();
+  }
 
+  private startDrainQueue() {
+    if (this.isQueueDraining) {
+      return;
+    }
+    this.isQueueDraining = true;
+    void this.drainQueue();
+  }
+
+  private async drainQueue() {
+    try {
+      while (!this.isDataSyncing && this.wsMessageQueue.length > 0) {
+        const wsMessage = this.wsMessageQueue.shift()!;
+        try {
+          this.dispatchWsMessage(wsMessage);
+        } catch (e) {
+          console.error('WS 消息派发失败:', e);
+        }
+      }
+    } finally {
+      this.isQueueDraining = false;
+      if (!this.isDataSyncing && this.wsMessageQueue.length > 0) {
+        this.startDrainQueue();
+      }
+    }
+  }
+
+  private dispatchWsMessage(wsMessage: IWsMessage) {
     switch (wsMessage.command) {
       case WsCommand.CHAT_MESSAGE:
-        this.chatReceiver.handleChatMessage(wsMessage, this.onMessageReceived, this.pendingMessages);
+        this.chatReceiver.handleChatMessage(
+          wsMessage,
+          this.onMessageReceived,
+          this.pendingMessages,
+        );
         break;
       case WsCommand.FRIEND_OPERATION:
         this.friendReceiver.handleFriendOperation(wsMessage);
@@ -89,41 +151,28 @@ class MessageManager {
         this.callReceiver.handleCallMessage(wsMessage.content);
         break;
       case WsCommand.HEARTBEAT:
-        console.log('收到心跳消息');
         break;
       default:
         console.warn('未处理的消息类型:', wsMessage.command);
     }
   }
 
-  /**
-   * @description: 发送消息
-   * @param {string} conversationId - 会话ID
-   * @param {any} content - 消息内容
-   * @param {MessageType} type - 消息类型
-   * @return {Promise<string>} 消息ID
-   */
-  async sendMessage(conversationId: string, content: any, type: MessageType): Promise<string> {
+  async sendMessage(conversationId: string, content: unknown, type: MessageType): Promise<string> {
     return this.chatSender.sendMessage(conversationId, content, type, this.pendingMessages);
   }
 
-  /**
-   * @description: 重发消息
-   * @param {string} messageId - 消息ID
-   */
   async resendMessage(messageId: string): Promise<void> {
     return this.chatSender.resendMessage(messageId, this.pendingMessages);
   }
 
-  /**
-   * @description: 清理资源
-   */
   cleanup() {
     this.pendingMessages.clear();
+    this.wsMessageQueue.length = 0;
+    this.isDataSyncing = false;
+    this.isQueueDraining = false;
   }
 }
 
-// 导出单例
 let messageManagerInstance: MessageManager | null = null;
 
 export const messageManager = {
@@ -132,5 +181,5 @@ export const messageManager = {
       messageManagerInstance = new MessageManager();
     }
     return messageManagerInstance;
-  }
-}; 
+  },
+};

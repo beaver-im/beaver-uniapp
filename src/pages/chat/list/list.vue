@@ -93,7 +93,7 @@
 <script lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import { onShow } from '@dcloudio/uni-app';
-import { useInitStore } from '@/pinia/init/init';
+import { useAppStore } from '@/pinia/app/app';
 import { useMessageStore } from '@/pinia/message/message';
 import { useConversationStore } from '@/pinia/conversation/conversation';
 import { useFriendStore } from '@/pinia/friend/friend';
@@ -127,7 +127,7 @@ export default {
     const friendStore = useFriendStore();
     const userStore = useUserStore();
     const groupStore = useGroupStore();
-    const initStore = useInitStore();
+    const appStore = useAppStore();
 
     const chatList = computed(() => conversationStore.getRecentChatList());
 
@@ -279,7 +279,7 @@ export default {
                 isHidden: true,
               })
               if (result.code === 0) {
-                await initStore.refreshData()
+                await appStore.refreshData()
                 refreshTabBarBadges()
                 showToast('已删除', 2000, 'success')
               } else {
@@ -302,8 +302,8 @@ export default {
     onShow(() => {
       draftTick.value += 1;
       syncCustomTabBarSelected();
-      if (initStore.isInitialized) {
-        void initStore.refreshData().then(() => refreshTabBarBadges());
+      if (appStore.isInitComplete) {
+        void appStore.refreshData().then(() => refreshTabBarBadges());
       } else {
         refreshTabBarBadges();
       }

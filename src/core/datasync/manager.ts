@@ -26,12 +26,28 @@ import { circleDatasync } from '@/core/datasync/circle/circle'
 import { emojiSync } from '@/core/datasync/emoji/sync'
 import { datasyncService } from '@/core/database/services/datasync/datasync'
 
+export type DataSyncLifecycleStatus = 'syncing' | 'ready' | 'error'
+
+type StatusListener = (status: DataSyncLifecycleStatus) => void
+
 class DataSyncManager {
   private isSyncing = false
   private lastSyncTime = 0
+  private statusListeners = new Set<StatusListener>()
 
   get syncing() {
     return this.isSyncing
+  }
+
+  onStatusChange(listener: StatusListener): () => void {
+    this.statusListeners.add(listener)
+    return () => this.statusListeners.delete(listener)
+  }
+
+  private emitStatus(status: DataSyncLifecycleStatus) {
+    for (const listener of this.statusListeners) {
+      listener(status)
+    }
   }
 
   async autoSync(options?: { isBackground?: boolean }): Promise<void> {
@@ -43,8 +59,12 @@ class DataSyncManager {
     if (isBackground && now - this.lastSyncTime < 60_000) {
       return
     }
-    this.isSyncing = true
+
     try {
+      if (!isBackground) {
+        this.emitStatus('syncing')
+      }
+      this.isSyncing = true
       datasyncService.runCleanup()
       await userDatasync.checkAndSync()
       await chatDatasync.checkAndSync()
@@ -54,6 +74,15 @@ class DataSyncManager {
       await circleDatasync.checkAndSync()
       await emojiSync.checkAndSync()
       this.lastSyncTime = Date.now()
+      if (!isBackground) {
+        this.emitStatus('ready')
+      }
+    } catch (e) {
+      console.error('全量同步失败:', e)
+      if (!isBackground) {
+        this.emitStatus('error')
+      }
+      throw e
     } finally {
       this.isSyncing = false
     }

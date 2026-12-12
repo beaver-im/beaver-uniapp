@@ -71,8 +71,7 @@ import { reactive, ref, watch, computed } from 'vue';
 import { MD5 } from 'crypto-js';
 import { useUserStore } from '@/pinia/user/user';
 import { StorageUtil } from '@/utils/storage/storageUtil';
-import WsManager from '@/ws-manager/ws'
-import { useInitStore } from '@/pinia/init/init';
+import { runLoggedInBootstrap } from '@/app/loggedInBootstrap';
 import { APP_CONFIG } from '@/config/data';
 import { emailPasswordLoginApi } from '@/api/auth';
 import Logger from '@/utils/logger/logger';
@@ -86,7 +85,6 @@ export default {
       password: string;
     }
     const sUserInfo = useUserStore();
-    const initStore = useInitStore();
     const userInfo = reactive<userInfo>({
       email: '',
       password: ''
@@ -171,7 +169,7 @@ export default {
           StorageUtil.setString('userId', res.result.userId);
           
           // 先初始化应用，确保所有接口和数据都准备好
-          await initStore.initApp();
+          await runLoggedInBootstrap();
           uni.reLaunch({
             url: '/pages/chat/list/list',
             animationType: 'pop-in',

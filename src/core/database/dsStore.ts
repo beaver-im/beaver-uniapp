@@ -22,6 +22,7 @@ import type { IConversationItem, IChatMessageItem, IUserConversationSettingItem 
 import type { IDsSyncCursor, IDsModuleSyncStatus } from '@/types/api/datasync'
 import type { IUserSyncItem } from '@/types/api/user'
 import type { IFriendInfo } from '@/types/ajax/friend'
+import { parsePrivatePeerId } from '@/core/business/chat/conversation'
 import type { IFriendSyncItem, IFriendVerifySyncItem } from '@/types/api/friend'
 import type { IGroupJoinRequestSyncItem, IGroupMemberSyncItem } from '@/types/api/group'
 import type {
@@ -486,12 +487,17 @@ export class DsStore {
       let nickname = c.title || ''
       let fileName = c.avatar || ''
       if (c.conversationType === 1) {
-        const friend = this.getFriends().find(f => f.conversationId === c.conversationId)
+        const peerId = parsePrivatePeerId(c.conversationId, selfId)
+        const friend =
+          this.getFriends().find(f => f.conversationId === c.conversationId)
+          || (peerId
+            ? this.getFriends().find(f => f.userId === peerId)
+            : undefined)
         if (friend) {
-          nickname = friend.nickname || nickname
+          nickname = friend.notice || friend.nickname || nickname
           fileName = friend.fileName || fileName
-        } else {
-          const peer = this.getUsers().find(u => u.userId !== selfId)
+        } else if (peerId) {
+          const peer = this.getUsers().find(u => u.userId === peerId)
           if (peer) {
             nickname = peer.nickName || nickname
             fileName = peer.avatar || fileName

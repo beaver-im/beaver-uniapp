@@ -8,7 +8,7 @@ import { preloadFiles } from '@/utils/file/cache'
 import { StorageUtil } from '@/utils/storage/storageUtil'
 import { parsePrivatePeerId } from '@/core/business/chat/conversation'
 
-export const useFriendStore = defineStore('friendStore', {
+export const useFriendStore = defineStore('useFriendStore', {
   state: (): { friendList: IFriendInfo[] } => ({
     friendList: [],
   }),

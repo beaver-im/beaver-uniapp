@@ -83,7 +83,7 @@
 
 <script lang="ts">
 import { ref, computed } from 'vue';
-import { useGroupStore } from '@/pinia/group/group';
+import { useGroupMemberStore } from '@/pinia/group/groupMember';
 import { useUserStore } from '@/pinia/user/user';
 import { useFriendStore } from '@/pinia/friend/friend';
 import { onLoad } from '@dcloudio/uni-app';
@@ -108,7 +108,7 @@ export default {
     const searchText = ref('');
     const selectedContacts = ref<IFriendInfo[]>([]);
     const selectedMembers = ref<IGroupMember[]>([]);
-    const groupStore = useGroupStore();
+    const groupMemberStore = useGroupMemberStore();
     const userStore = useUserStore();
     const friendStore = useFriendStore();
     const groupId = ref('');
@@ -116,7 +116,7 @@ export default {
     // 获取群成员数据
     const getGroupsMembers = async () => {
       try {
-        const result = await groupStore.fetchGroupMembers(groupId.value);
+        const result = await groupMemberStore.fetchGroupMembers(groupId.value);
         if (result.code === 0) {
           // 数据已通过store管理
         }
@@ -144,7 +144,7 @@ export default {
 
     // 群主信息
     const groupOwner = computed(() => {
-      const currentGroup = groupStore.getMembersByGroupId(groupId.value);
+      const currentGroup = groupMemberStore.getMembersByGroupId(groupId.value);
       if (!currentGroup) return {
         userId: userStore.userInfo.userId,
         nickName: userStore.userInfo.nickName,
@@ -171,7 +171,7 @@ export default {
 
     // 群成员列表
     const groupMembers = computed(() => {
-      const currentGroup = groupStore.getMembersByGroupId(groupId.value);
+      const currentGroup = groupMemberStore.getMembersByGroupId(groupId.value);
       if (!currentGroup) return [];
       return currentGroup.filter(member => member.userId !== userStore.userInfo.userId);
     });
@@ -243,7 +243,7 @@ export default {
       if (result.code === 0) {
         showToast('添加成功', 2000, 'success');
         // 强制更新群成员列表
-        await groupStore.fetchGroupMembers(groupId.value);
+        await groupMemberStore.fetchGroupMembers(groupId.value);
         goBack();
       } else {
         showToast(result.msg || '添加失败');
@@ -265,7 +265,7 @@ export default {
         }
         showToast('移除成功', 2000, 'success');
         // 强制更新群成员列表
-        await groupStore.fetchGroupMembers(groupId.value);
+        await groupMemberStore.fetchGroupMembers(groupId.value);
         goBack();
       } catch (error) {
         showToast('移除失败');

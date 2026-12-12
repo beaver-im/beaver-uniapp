@@ -73,7 +73,7 @@
 import { ref } from 'vue';
 import { BeaverLayout, BeaverDialog } from '@/component';
 import { showToast } from '@/component/ui/toast/index';
-import { useInitStore } from '@/pinia/init/init';
+import { useAppStore } from '@/pinia/app/app';
 
 export default {
   name: 'Setting',
@@ -84,7 +84,7 @@ export default {
   setup() {
     const showDialog = ref(false);
     const showClearDialog = ref(false);
-    const initStore = useInitStore();
+    const appStore = useAppStore();
 
     const goBack = () => uni.navigateBack();
 
@@ -101,7 +101,7 @@ export default {
 
     const handleLogout = async () => {
       showDialog.value = false;
-      await initStore.logoutCleanup();
+      await appStore.logout();
       showToast('已退出登录', 2000, 'success');
       uni.reLaunch({ url: '/pages/auth/login/login' });
     };
@@ -109,7 +109,7 @@ export default {
     const handleClearData = async () => {
       showClearDialog.value = false;
       try {
-        await initStore.clearLocalData();
+        await appStore.clearLocalData();
         showToast('本地数据已清空', 2000, 'success');
       } catch {
         showToast('清理失败', 2000, 'none');
