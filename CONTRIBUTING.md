@@ -1,6 +1,6 @@
- # 🤝 Contributing to Beaver Mobile
+ # 🤝 Contributing to Beaver uni-app (H5 / WeChat Mini Program)
 
-Thank you for your interest in contributing to Beaver Mobile! This document provides guidelines and information for contributors.
+Thank you for your interest in contributing to Beaver uni-app! This document provides guidelines and information for contributors.
 
 ## 📋 Table of Contents
 
@@ -78,20 +78,20 @@ We welcome code contributions! Here's how to get started:
 ### Prerequisites
 
 - Node.js >= 20.0.0
-- UniApp Development Tools
+- HBuilderX / WeChat DevTools（用于 H5 与微信小程序调试）
 - Git
 
 ### Local Development
 
 1. **Clone your fork**
 ```bash
-git clone https://github.com/YOUR_USERNAME/beaver-mobile.git
-cd beaver-mobile
+git clone https://github.com/YOUR_USERNAME/beaver-uniapp.git
+cd beaver-uniapp
 ```
 
 2. **Add upstream remote**
 ```bash
-git remote add upstream https://github.com/wsrh8888/beaver-mobile.git
+git remote add upstream https://github.com/beaver-im/beaver-uniapp.git
 ```
 
 3. **Install dependencies**
@@ -101,10 +101,12 @@ npm install
 
 4. **Build project**
 ```bash
-npm run build_test
+node upload.js test      # write src/env.json
+npm run build:h5         # H5
+npm run build:mp-weixin  # WeChat Mini Program
 ```
 
-5. **Import to UniApp client for testing**
+5. **Set your own `mp-weixin.appid` in `src/manifest.json` before building/uploading the Mini Program**
 
 ## 📝 Coding Standards
 
@@ -195,9 +197,10 @@ git fetch upstream
 git rebase upstream/main
 ```
 
-2. **Run tests**
+2. **Run build check**
 ```bash
-npm run build_test
+npm run build:h5
+npm run build:mp-weixin
 ```
 
 3. **Check formatting**
@@ -289,7 +292,7 @@ We follow [Semantic Versioning](https://semver.org/):
 
 ## 🆘 Getting Help
 
-- **Issues**: [GitHub Issues](https://github.com/wsrh8888/beaver-mobile/issues)
+- **Issues**: [GitHub Issues](https://github.com/beaver-im/beaver-uniapp/issues)
 - **Email**: [751135385@qq.com](mailto:751135385@qq.com)
 - **QQ Group**: [1013328597](https://qm.qq.com/q/82rbf7QBzO)
 
@@ -304,4 +307,4 @@ Contributors will be recognized in:
 
 ---
 
-Thank you for contributing to Beaver Mobile! 🦫
+Thank you for contributing to Beaver uni-app! 🦫

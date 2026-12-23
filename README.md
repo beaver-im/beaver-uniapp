@@ -1,17 +1,15 @@
-# 🦫 Beaver IM - 海狸即时通讯
+# 🦫 Beaver IM - 海狸即时通讯（H5 / 小程序）
 
-# 移动端请使用flutter的版本。
-地址： https://github.com/wsrh8888/beaver-flutter
+> 本仓库专注 **H5 与微信小程序**，基于 Vue3 + UniApp 构建。
+> 原生 App 请用 [beaver-flutter](https://github.com/beaver-im/beaver-flutter)，桌面端请用 [beaver-desktop](https://github.com/beaver-im/beaver-desktop)。
 
-
-
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Vue](https://img.shields.io/badge/vue-3.x-brightgreen.svg)](https://vuejs.org/)
 [![UniApp](https://img.shields.io/badge/UniApp-3.x-orange.svg)](https://uniapp.dcloud.io/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)](https://www.typescriptlang.org/)
 [![QQ群](https://img.shields.io/badge/QQ群-1013328597-blue.svg)](https://qm.qq.com/q/82rbf7QBzO)
 
-> 🚀 **现代化即时通讯应用** - 基于 Vue3 + UniApp 构建，支持移动端、桌面端多平台，提供完整的社交聊天体验
+> 🚀 **现代化即时通讯应用** - 基于 Vue3 + UniApp 构建，面向 H5 与微信小程序，提供完整的社交聊天体验
 
 [English](README_EN.md) | [中文](README.md)
 
@@ -23,7 +21,7 @@
 - 💬 **即时通讯** - 私聊、群聊支持文本、图片、表情
 - 👥 **社交功能** - 好友管理、二维码添加、朋友圈
 - 🖼️ **多媒体支持** - 图片发送、头像上传（七牛云）
-- 📱 **多端同步** - 移动端、桌面端数据实时同步
+- 📱 **多端同步** - 与桌面端、原生 App 数据实时同步
 - 🔄 **实时通信** - WebSocket 长连接保证消息实时性
 - 🎨 **现代化UI** - 简洁美观的用户界面
 
@@ -96,31 +94,42 @@
 ### 安装步骤
 ```bash
 # 克隆项目
-git clone https://github.com/wsrh8888/beaver-mobile.git
-cd beaver-mobile
+git clone https://github.com/beaver-im/beaver-uniapp.git
+cd beaver-uniapp
 
 # 安装依赖
 npm install
 
-# 构建项目
-npm run build_test
+# 写入环境配置（dev | test | prod）
+node upload.js test
 
-# 在 UniApp 客户端中导入项目并运行
+# 运行 / 构建 H5
+npm run dev:h5
+npm run build:h5
+
+# 运行 / 构建微信小程序
+npm run dev:mp-weixin
+npm run build:mp-weixin
 ```
+
+> 微信小程序构建/上传前，需在 `src/manifest.json` 中填写自己的 `mp-weixin.appid`。
 
 ## 🔗 相关项目
 
+以下仓库位于 GitHub `beaver-im` 组织：
+
 | 项目 | 仓库地址 | 说明 |
 |------|----------|------|
-| **beaver-server** | [GitHub](https://github.com/wsrh8888/beaver-server) / [Gitee](https://gitee.com/dawwdadfrf/beaver-server) | 后端服务 |
-| **beaver-mobile** | [GitHub](https://github.com/wsrh8888/beaver-mobile) / [Gitee](https://gitee.com/dawwdadfrf/beaver-mobile) | 移动端应用 |
-| **beaver-desktop** | [GitHub](https://github.com/wsrh8888/beaver-desktop) / [Gitee](https://gitee.com/dawwdadfrf/beaver-desktop) | 桌面端应用 |
+| **beaver-uniapp** | [GitHub](https://github.com/beaver-im/beaver-uniapp) | H5 + 微信小程序（本仓库） |
+| **beaver-flutter** | [GitHub](https://github.com/beaver-im/beaver-flutter) | 原生移动端 App（Android / iOS / Web） |
+| **beaver-desktop** | [GitHub](https://github.com/beaver-im/beaver-desktop) | 桌面端应用（Electron，Windows / macOS / Linux） |
+| **beaver-server** | [GitHub](https://github.com/beaver-im/beaver-server) | 后端服务 |
 
 ## 📚 文档与帮助
 
-- 📖 **详细文档**: [Beaver IM 文档](https://wsrh8888.github.io/beaver-docs/)
+- 📖 **详细文档**: [Beaver IM 文档](https://beaver-im.github.io/beaver-docs/)
 - 🎥 **视频教程**: [B站教程](https://www.bilibili.com/video/BV1HrrKYeEB4/)
-- 📱 **体验包下载**: [海狸IM Android体验包](https://github.com/wsrh8888/beaver-docs/releases/download/lastest/latest.apk)
+- 📱 **移动端体验包**: [海狸IM Android体验包](https://github.com/beaver-im/beaver-docs/releases/download/lastest/latest.apk)（原生 App 见 `beaver-flutter`）
 - 💬 **QQ群**: [1013328597](https://qm.qq.com/q/82rbf7QBzO)
 
 ## 🤝 贡献指南
@@ -148,11 +157,11 @@ npm run build_test
 
 ## 📄 开源协议
 
-本项目基于 [MIT](LICENSE) 协议开源。
+本项目基于 [Apache-2.0](LICENSE) 协议开源。
 
 ## ⭐ Star历史
 
-[![Star History Chart](https://api.star-history.com/svg?repos=wsrh8888/beaver-mobile&type=Date)](https://star-history.com/#wsrh8888/beaver-mobile&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=beaver-im/beaver-uniapp&type=Date)](https://star-history.com/#beaver-im/beaver-uniapp&Date)
 
 ---
 

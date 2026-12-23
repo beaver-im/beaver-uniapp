@@ -1,12 +1,15 @@
-# 🦫 Beaver IM - Instant Messaging
+# 🦫 Beaver IM - Instant Messaging (H5 / Mini Program)
 
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+> This repository targets **H5 and WeChat Mini Program**, built with Vue3 + UniApp.
+> For the native mobile app see [beaver-flutter](https://github.com/beaver-im/beaver-flutter); for desktop see [beaver-desktop](https://github.com/beaver-im/beaver-desktop).
+
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Vue](https://img.shields.io/badge/vue-3.x-brightgreen.svg)](https://vuejs.org/)
 [![UniApp](https://img.shields.io/badge/UniApp-3.x-orange.svg)](https://uniapp.dcloud.io/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)](https://www.typescriptlang.org/)
 [![QQ群](https://img.shields.io/badge/QQ群-1013328597-blue.svg)](https://qm.qq.com/q/82rbf7QBzO)
 
-> 🚀 **Modern Instant Messaging Application** - Built with Vue3 + UniApp, supporting mobile and desktop platforms, providing a complete social chat experience
+> 🚀 **Modern Instant Messaging Application** - Built with Vue3 + UniApp for H5 and WeChat Mini Program, providing a complete social chat experience
 
 [English](README_EN.md) | [中文](README.md)
 
@@ -18,7 +21,7 @@
 - 💬 **Instant Messaging** - Private chat, group chat with text, images, emojis
 - 👥 **Social Features** - Friend management, QR code adding, moments
 - 🖼️ **Multimedia Support** - Image sending, avatar upload (Qiniu Cloud)
-- 📱 **Multi-platform Sync** - Real-time data sync between mobile and desktop
+- 📱 **Multi-platform Sync** - Real-time data sync with desktop and native mobile app
 - 🔄 **Real-time Communication** - WebSocket long connection ensures message real-time
 - 🎨 **Modern UI** - Clean and beautiful user interface
 
@@ -91,31 +94,42 @@
 ### Installation Steps
 ```bash
 # Clone project
-git clone https://github.com/wsrh8888/beaver-mobile.git
-cd beaver-mobile
+git clone https://github.com/beaver-im/beaver-uniapp.git
+cd beaver-uniapp
 
 # Install dependencies
 npm install
 
-# Build project
-npm run build_test
+# Write environment config (dev | test | prod)
+node upload.js test
 
-# Import project in UniApp client and run
+# Run / build H5
+npm run dev:h5
+npm run build:h5
+
+# Run / build WeChat Mini Program
+npm run dev:mp-weixin
+npm run build:mp-weixin
 ```
+
+> Before building/uploading the WeChat Mini Program, set your own `mp-weixin.appid` in `src/manifest.json`.
 
 ## 🔗 Related Projects
 
+All repositories are under the GitHub `beaver-im` organization:
+
 | Project | Repository | Description |
 |---------|------------|-------------|
-| **beaver-server** | [GitHub](https://github.com/wsrh8888/beaver-server) / [Gitee](https://gitee.com/dawwdadfrf/beaver-server) | Backend Service |
-| **beaver-mobile** | [GitHub](https://github.com/wsrh8888/beaver-mobile) / [Gitee](https://gitee.com/dawwdadfrf/beaver-mobile) | Mobile App |
-| **beaver-desktop** | [GitHub](https://github.com/wsrh8888/beaver-desktop) / [Gitee](https://gitee.com/dawwdadfrf/beaver-desktop) | Desktop App |
+| **beaver-uniapp** | [GitHub](https://github.com/beaver-im/beaver-uniapp) | H5 + WeChat Mini Program (this repository) |
+| **beaver-flutter** | [GitHub](https://github.com/beaver-im/beaver-flutter) | Native mobile app (Android / iOS / Web) |
+| **beaver-desktop** | [GitHub](https://github.com/beaver-im/beaver-desktop) | Desktop app (Electron, Windows / macOS / Linux) |
+| **beaver-server** | [GitHub](https://github.com/beaver-im/beaver-server) | Backend service |
 
 ## 📚 Documentation & Help
 
-- 📖 **Detailed Documentation**: [Beaver IM Docs](https://wsrh8888.github.io/beaver-docs/)
+- 📖 **Detailed Documentation**: [Beaver IM Docs](https://beaver-im.github.io/beaver-docs/)
 - 🎥 **Video Tutorial**: [Bilibili Tutorial](https://www.bilibili.com/video/BV1HrrKYeEB4/)
-- 📱 **Experience Package Download**: [Beaver IM Android Experience Package](https://github.com/wsrh8888/beaver-docs/releases/download/lastest/latest.apk)
+- 📱 **Mobile Experience Package**: [Beaver IM Android Package](https://github.com/beaver-im/beaver-docs/releases/download/lastest/latest.apk) (native app: `beaver-flutter`)
 - 💬 **QQ Group**: [1013328597](https://qm.qq.com/q/82rbf7QBzO)
 
 ## 🤝 Contributing
@@ -143,11 +157,11 @@ If this project helps you, welcome to buy me a coffee ☕
 
 ## 📄 License
 
-This project is licensed under the [MIT](LICENSE) License.
+This project is licensed under the [Apache-2.0](LICENSE) License.
 
 ## ⭐ Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=wsrh8888/beaver-mobile&type=Date)](https://star-history.com/#wsrh8888/beaver-mobile&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=beaver-im/beaver-uniapp&type=Date)](https://star-history.com/#beaver-im/beaver-uniapp&Date)
 
 ---
 
